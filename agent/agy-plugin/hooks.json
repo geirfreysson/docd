@@ -1,0 +1,11 @@
+{
+  "docd": {
+    "SessionStart": [{ "type": "command", "command": "if [ -n \"$DOCD_NODE\" ]; then exec \"$DOCD_NODE\" ./docd-hook.mjs SessionStart; else echo '{}'; fi" }],
+    "PreInvocation": [{ "type": "command", "command": "if [ -n \"$DOCD_NODE\" ]; then exec \"$DOCD_NODE\" ./docd-hook.mjs PreInvocation; else echo '{}'; fi" }],
+    "PostToolUse": [{
+      "matcher": "^(write_file|edit_file|run_command)$",
+      "hooks": [{ "type": "command", "command": "if [ -n \"$DOCD_NODE\" ]; then exec \"$DOCD_NODE\" ./docd-hook.mjs PostToolUse; else echo '{}'; fi" }]
+    }],
+    "Stop": [{ "type": "command", "command": "if [ -n \"$DOCD_NODE\" ]; then exec \"$DOCD_NODE\" ./docd-hook.mjs Stop; else echo '{}'; fi" }]
+  }
+}

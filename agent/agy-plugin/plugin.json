@@ -1,0 +1,5 @@
+{
+  "name": "docd",
+  "version": "1.0.0",
+  "description": "DOCD's link to the Antigravity CLI sessions it starts: the document and section on screen, your edits in the app, and the documents the agent writes. Does nothing in sessions DOCD didn't start."
+}

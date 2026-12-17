@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="docd" content="1">
+<title>Report title — subtitle</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --ink: #14181d;
+    --muted: #5a6572;
+    --rule: #d6dbe1;
+    --accent: #1f4e79;
+    --accent-soft: #eef3f8;
+    --warn-bg: #fff8e8;
+    --warn-rule: #e0c079;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.52;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1, h2, h3, h4 { font-weight: 600; color: var(--accent); margin: 0 0 .4em; line-height: 1.25; }
+  h1 { font-size: 24pt; color: var(--ink); letter-spacing: -0.01em; }
+  h2 { font-size: 14pt; margin-top: 1.6em; padding-bottom: .25em; border-bottom: 1.5px solid var(--accent); }
+  h3 { font-size: 11.4pt; margin-top: 1.3em; color: var(--ink); }
+  h4 { margin-top: 1em; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 8.6pt; }
+  p { margin: 0 0 .7em; }
+  ul, ol { margin: 0 0 .7em; padding-left: 1.15em; }
+  li { margin-bottom: .28em; }
+  a { color: var(--accent); }
+  code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .88em; background: #f2f4f7; padding: .06em .3em; border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: .5em 0 1.1em; font-size: 9pt; }
+  caption { caption-side: top; text-align: left; font-size: 8.6pt; color: var(--muted); padding-bottom: .4em; }
+  th, td { text-align: left; vertical-align: top; padding: .42em .55em; border-bottom: 1px solid var(--rule); }
+  th { background: var(--accent-soft); color: var(--accent); font-weight: 600; border-bottom: 1.5px solid var(--accent); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:nth-child(even) td { background: #fafbfc; }
+  .cover { padding-top: 38mm; page-break-after: always; }
+  .cover .eyebrow { text-transform: uppercase; letter-spacing: .18em; font-size: 8.5pt; color: var(--accent); font-weight: 600; margin-bottom: 1.4em; }
+  .cover h1 { margin-bottom: .25em; }
+  .cover .sub { font-size: 13pt; color: var(--muted); line-height: 1.4; margin-bottom: 2.6em; }
+  .cover .meta { border-top: 1.5px solid var(--accent); padding-top: .9em; font-size: 9pt; }
+  .cover .meta div { display: flex; gap: .8em; padding: .18em 0; }
+  .cover .meta span:first-child { flex: 0 0 34mm; color: var(--muted); }
+  .note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: .7em .9em; margin: .9em 0 1.1em; font-size: 9.4pt; }
+  .flag { background: var(--warn-bg); border-left: 3px solid var(--warn-rule); padding: .7em .9em; margin: .9em 0 1.1em; font-size: 9.4pt; }
+  .flag strong, .note strong { color: var(--ink); }
+  figure { margin: 1.1em 0 1.4em; page-break-inside: avoid; }
+  figcaption { font-size: 8.6pt; color: var(--muted); margin-top: .5em; }
+  svg { width: 100%; height: auto; display: block; }
+  figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+  .toc { font-size: 10pt; }
+  .toc ol { list-style: none; padding-left: 0; counter-reset: sec; }
+  .toc li { counter-increment: sec; padding: .2em 0; border-bottom: 1px dotted var(--rule); }
+  .toc li::before { content: counter(sec) ". "; color: var(--accent); font-weight: 600; }
+  .toc a { color: inherit; text-decoration: none; }
+  .pb { page-break-before: always; }
+  .avoid { page-break-inside: avoid; }
+  .small { font-size: 9pt; color: var(--muted); }
+  .badge { display: inline-block; font-size: 7.4pt; font-weight: 600; letter-spacing: .04em;
+           padding: .14em .55em; border-radius: 9px; margin-left: .55em; text-transform: uppercase;
+           vertical-align: middle; white-space: nowrap; }
+  .badge-a { background: #eef3f8; color: #1f4e79; border: 1px solid #bcd0e2; }
+  .badge-b { background: #fdf6ea; color: #8a6516; border: 1px solid #e0c079; }
+  .badge-both { background: #f0f2f4; color: #5a6572; border: 1px solid #d6dbe1; }
+  td .badge { margin-left: 0; }
+</style>
+</head>
+<body>
+
+<!-- docd:cover — only for documents longer than ~4 pages. For short ones, delete the cover,
+     "About this document" and the contents, and start with:
+     <h1 id="title">Title</h1><p class="small">Subtitle · date</p> -->
+<section class="cover">
+  <div class="eyebrow">Project &middot; Context of the document</div>
+  <h1 id="title">Title</h1>
+  <div class="sub">Subtitle line one<br>and line two</div>
+  <div class="meta">
+    <div><span>Document purpose</span><span>One sentence on what this document is for</span></div>
+    <div><span>Status</span><span>Current state of the thing described</span></div>
+    <div><span>Scope</span><span>Components covered, e.g. <code>service-name</code></span></div>
+    <div><span>Version</span><span>Draft 1.0 — DD Month YYYY</span></div>
+    <div><span>Audience</span><span>Who it is written for</span></div>
+  </div>
+</section>
+
+<h2 id="about" style="margin-top:0">About this document</h2>
+<p>What this document covers and how to read it.</p>
+
+<div class="toc">
+<h3 id="contents">Contents</h3>
+<ol>
+  <li><a href="#first-section">First section</a></li>
+  <li><a href="#second-section">Second section</a></li>
+</ol>
+</div>
+<!-- /docd:cover -->
+
+<h2 id="first-section" class="pb">1. First section</h2>
+<p>Body text. Identifiers go in <code>code</code>.</p>
+
+<h3 id="a-table">1.1 A table</h3>
+<table>
+  <caption>Table 1 — Components and what they do</caption>
+  <thead><tr><th style="width:28%">Component</th><th>Role</th><th class="num">Calls / day</th></tr></thead>
+  <tbody>
+    <tr><td>Component A</td><td>What it does.</td><td class="num">12,400</td></tr>
+    <tr><td>Component B <span class="badge badge-b">B</span></td><td>Only in variant B.</td><td class="num">3,150</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><strong>Context.</strong> Neutral clarification or positioning.</div>
+<div class="flag"><strong>Open — topic.</strong> What is not yet in place, and the plan if one exists.</div>
+
+<h2 id="second-section">2. Second section</h2>
+
+<h3 id="a-diagram">2.1 A diagram</h3>
+<figure class="diagram">
+<svg viewBox="0 0 660 150" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Example flow">
+  <defs>
+    <!-- marker ids and class prefixes must be unique per figure (they are page-global) -->
+    <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5a6572"/>
+    </marker>
+    <marker id="m1g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c69a3e"/>
+    </marker>
+  </defs>
+  <style>
+    .f1zn { fill:none; stroke:#c3ccd6; stroke-width:1; stroke-dasharray:4 3; }
+    .f1bx { fill:#ffffff; stroke:#9aa5b1; stroke-width:1.1; }
+    .f1bc { fill:#eef3f8; stroke:#1f4e79; stroke-width:1.4; }
+    .f1bg { fill:#fdf6ea; stroke:#c69a3e; stroke-width:1.2; }
+    .f1st { fill:#f4f6f8; stroke:#9aa5b1; stroke-width:1.1; }
+    .f1hd { font-size:9px; fill:#1f4e79; font-weight:700; letter-spacing:.09em; }
+    .f1t2 { font-size:10px; fill:#14181d; font-weight:600; }
+    .f1t3 { font-size:8.6px; fill:#5a6572; }
+    .f1cir { fill:#1f4e79; }
+    .f1num { font-size:9px; fill:#ffffff; font-weight:700; }
+    .f1l { stroke:#5a6572; stroke-width:1.2; fill:none; marker-end:url(#m1); }
+    .f1lg { stroke:#c69a3e; stroke-width:1.3; fill:none; marker-end:url(#m1g); }
+  </style>
+
+  <rect class="f1zn" x="6" y="8" width="648" height="134" rx="6"/>
+  <text class="f1hd" x="14" y="26">EXAMPLE FLOW</text>
+
+  <rect class="f1bx" x="18" y="40" width="128" height="44" rx="4"/>
+  <text class="f1t2" x="38" y="58">User request</text>
+  <text class="f1t3" x="28" y="71">authenticated</text>
+  <circle class="f1cir" cx="24" cy="46" r="8"/><text class="f1num" x="21" y="49">1</text>
+
+  <rect class="f1bc" x="186" y="40" width="150" height="44" rx="4"/>
+  <text class="f1t2" x="206" y="58">Service</text>
+  <text class="f1t3" x="196" y="71">inside our platform</text>
+  <circle class="f1cir" cx="192" cy="46" r="8"/><text class="f1num" x="189" y="49">2</text>
+
+  <rect class="f1bg" x="386" y="40" width="150" height="44" rx="4"/>
+  <text class="f1t2" x="396" y="58">External API</text>
+  <text class="f1t3" x="396" y="71">leaves the platform</text>
+
+  <rect class="f1st" x="186" y="96" width="150" height="36" rx="4"/>
+  <text class="f1t2" x="196" y="118">Storage</text>
+
+  <path class="f1l" d="M148 62 L182 62"/>
+  <path class="f1lg" d="M340 62 L382 62"/>
+  <path class="f1l" d="M261 88 L261 92"/>
+
+  <rect x="552" y="44" width="10" height="10" rx="2" fill="#fdf6ea" stroke="#c69a3e" stroke-width="1.2"/>
+  <text class="f1t3" x="567" y="53">leaves the platform</text>
+  <rect x="552" y="64" width="10" height="10" rx="2" fill="#eef3f8" stroke="#1f4e79" stroke-width="1.4"/>
+  <text class="f1t3" x="567" y="73">inside our platform</text>
+</svg>
+<figcaption>Figure 1 — What the reader should notice about this diagram.</figcaption>
+</figure>
+
+<h3 id="a-chart">2.2 A chart</h3>
+<figure class="chart">
+<svg viewBox="0 0 660 220" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Requests per month, 2026">
+  <style>
+    .c1ax { stroke:#9aa5b1; stroke-width:1; }
+    .c1gr { stroke:#e3e7ec; stroke-width:1; }
+    .c1tk { font-size:8.6px; fill:#5a6572; }
+    .c1br { fill:#1f4e79; }
+    .c1hi { fill:#c69a3e; }
+    .c1vl { font-size:8.6px; fill:#14181d; font-weight:600; }
+  </style>
+  <!-- plot area: x 48–640, y 16–186 (170 px = 0–4,000) -->
+  <line class="c1gr" x1="48" y1="16" x2="640" y2="16"/><text class="c1tk" x="40" y="19" text-anchor="end">4,000</text>
+  <line class="c1gr" x1="48" y1="58.5" x2="640" y2="58.5"/><text class="c1tk" x="40" y="61.5" text-anchor="end">3,000</text>
+  <line class="c1gr" x1="48" y1="101" x2="640" y2="101"/><text class="c1tk" x="40" y="104" text-anchor="end">2,000</text>
+  <line class="c1gr" x1="48" y1="143.5" x2="640" y2="143.5"/><text class="c1tk" x="40" y="146.5" text-anchor="end">1,000</text>
+  <line class="c1ax" x1="48" y1="186" x2="640" y2="186"/><text class="c1tk" x="40" y="189" text-anchor="end">0</text>
+
+  <rect class="c1br" x="72"  y="122.25" width="56" height="63.75"/><text class="c1vl" x="100" y="117" text-anchor="middle">1,500</text><text class="c1tk" x="100" y="200" text-anchor="middle">Jan</text>
+  <rect class="c1br" x="168" y="105.25" width="56" height="80.75"/><text class="c1vl" x="196" y="100" text-anchor="middle">1,900</text><text class="c1tk" x="196" y="200" text-anchor="middle">Feb</text>
+  <rect class="c1br" x="264" y="84"     width="56" height="102"/>  <text class="c1vl" x="292" y="79"  text-anchor="middle">2,400</text><text class="c1tk" x="292" y="200" text-anchor="middle">Mar</text>
+  <rect class="c1br" x="360" y="71.25"  width="56" height="114.75"/><text class="c1vl" x="388" y="66"  text-anchor="middle">2,700</text><text class="c1tk" x="388" y="200" text-anchor="middle">Apr</text>
+  <rect class="c1hi" x="456" y="35.125" width="56" height="150.875"/><text class="c1vl" x="484" y="30" text-anchor="middle">3,550</text><text class="c1tk" x="484" y="200" text-anchor="middle">May</text>
+  <rect class="c1br" x="552" y="54.25"  width="56" height="131.75"/><text class="c1vl" x="580" y="49"  text-anchor="middle">3,100</text><text class="c1tk" x="580" y="200" text-anchor="middle">Jun</text>
+</svg>
+<figcaption>Figure 2 — Requests per month. May (amber) peaked with the launch; June settled 13% lower.</figcaption>
+</figure>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+{
+  "name": "docd",
+  "productName": "DOCD",
+  "version": "0.1.0",
+  "description": "DOCD: write, read and print single-file HTML documents with an AI agent.",
+  "license": "GPL-3.0-or-later",
+  "author": "Geir Freysson",
+  "repository": "github:geirfreysson/docd",
+  "homepage": "https://github.com/geirfreysson/docd",
+  "main": "main.js",
+  "bin": {
+    "docd": "bin/docd"
+  },
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac --dir",
+    "dist": "electron-builder --mac",
+    "check": "node tools/docd-check.mjs",
+    "postinstall": "node tools/postinstall.mjs",
+    "sync-skill": "node tools/sync-skill.mjs",
+    "prebuild": "node tools/sync-skill.mjs && node tools/vendor-pi.mjs",
+    "predist": "node tools/sync-skill.mjs && node tools/vendor-pi.mjs",
+    "icon": "python3 tools/make-icon.py",
+    "vendor-pi": "node tools/vendor-pi.mjs",
+    "release:validate": "node tools/validate-release.mjs",
+    "dist:signed": "node tools/build-signed-mac.mjs"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.docd.app",
+    "productName": "DOCD",
+    "files": [
+      "main.js",
+      "preload.js",
+      "doc-preload.js",
+      "toast-preload.js",
+      "toast.html",
+      "toast.js",
+      "index.html",
+      "renderer.js",
+      "building.js",
+      "package.json",
+      "lib/**",
+      "agent/**",
+      "tools/docd-check.mjs",
+      "tools/docd-doc.mjs",
+      "node_modules/@xterm/xterm/lib/xterm.js",
+      "node_modules/@xterm/xterm/css/xterm.css",
+      "node_modules/@xterm/addon-fit/lib/addon-fit.js"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "icon": "build/icon.icns",
+      "extraResources": [
+        {
+          "from": "vendor/pi/node_modules",
+          "to": "pi/node_modules",
+          "filter": [
+            "**/*",
+            "!**/*.map",
+            "!**/*.d.ts",
+            "!**/*.d.mts",
+            "!**/*.d.cts",
+            "!@types/**",
+            "!@earendil-works/pi-tui/native/linux/**",
+            "!@earendil-works/pi-tui/native/win32/**"
+          ]
+        },
+        {
+          "from": "vendor/pi/LICENSE",
+          "to": "pi/LICENSE"
+        },
+        {
+          "from": "vendor/tools/mac-${arch}",
+          "to": "pi/bin",
+          "filter": [
+            "**/*",
+            "!.versions.json"
+          ]
+        }
+      ],
+      "fileAssociations": [
+        {
+          "ext": "html",
+          "name": "DOCD document",
+          "description": "DOCD document (*.docd.html)",
+          "role": "Viewer",
+          "rank": "Alternate"
+        }
+      ]
+    },
+    "asarUnpack": [
+      "agent/**",
+      "node_modules/node-pty/**",
+      "tools/docd-*.mjs"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "maintainer": "Geir Freysson",
+      "synopsis": "Write, read and print single-file HTML documents",
+      "extraResources": [
+        {
+          "from": "vendor/pi/node_modules",
+          "to": "pi/node_modules",
+          "filter": [
+            "**/*",
+            "!**/*.map",
+            "!**/*.d.ts",
+            "!**/*.d.mts",
+            "!**/*.d.cts",
+            "!@types/**",
+            "!@earendil-works/pi-tui/native/darwin/**",
+            "!@earendil-works/pi-tui/native/win32/**"
+          ]
+        },
+        {
+          "from": "vendor/pi/LICENSE",
+          "to": "pi/LICENSE"
+        },
+        {
+          "from": "vendor/tools/linux-${arch}",
+          "to": "pi/bin",
+          "filter": [
+            "**/*",
+            "!.versions.json"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "extraResources": [
+        {
+          "from": "vendor/pi/node_modules",
+          "to": "pi/node_modules",
+          "filter": [
+            "**/*",
+            "!**/*.map",
+            "!**/*.d.ts",
+            "!**/*.d.mts",
+            "!**/*.d.cts",
+            "!@types/**",
+            "!@earendil-works/pi-tui/native/darwin/**",
+            "!@earendil-works/pi-tui/native/linux/**"
+          ]
+        },
+        {
+          "from": "vendor/pi/LICENSE",
+          "to": "pi/LICENSE"
+        },
+        {
+          "from": "vendor/tools/win-${arch}",
+          "to": "pi/bin",
+          "filter": [
+            "**/*",
+            "!.versions.json"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "node-pty": "1.1.0"
+  },
+  "allowScripts": {
+    "node-pty": false,
+    "electron-winstaller": false
+  }
+}

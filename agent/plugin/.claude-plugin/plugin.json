@@ -1,0 +1,5 @@
+{
+  "name": "docd",
+  "version": "1.0.0",
+  "description": "Document-writing skill for agents launched from the DOCD app: house-style HTML documents and PDFs."
+}

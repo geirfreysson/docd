@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+/* Navy blue, matching the app's accent (index.html --accent) and the document style. */
+:root {
+  --ifm-color-primary: #1f5f99;
+  --ifm-color-primary-dark: #1c568a;
+  --ifm-color-primary-darker: #1a5182;
+  --ifm-color-primary-darkest: #15436b;
+  --ifm-color-primary-light: #2268a8;
+  --ifm-color-primary-lighter: #236db0;
+  --ifm-color-primary-lightest: #287bc7;
+  --ifm-font-family-base: 'Inter', system-ui, sans-serif;
+  --ifm-heading-font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, monospace;
+  --ifm-code-font-size: 92%;
+  --docusaurus-highlighted-code-line-bg: rgba(31, 95, 153, 0.1);
+
+  /* Home page tokens */
+  --site-ink: #16202a;
+  --site-muted: #5b6472;
+  --site-bg: #f5f6f8;
+  --site-surface: #ffffff;
+  --site-line: #e3e6ea;
+  --site-soft: #e6eef7;
+  --site-quote: #eef0f2;
+  --site-accent: #1f5f99;
+  --site-accent-hover: #1a5182;
+  --site-cta: #12181f;
+  --site-navbar: rgba(255, 255, 255, 0.92);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #5b9fdf;
+  --ifm-color-primary-dark: #4192da;
+  --ifm-color-primary-darker: #358bd7;
+  --ifm-color-primary-darkest: #2673bb;
+  --ifm-color-primary-light: #75ade4;
+  --ifm-color-primary-lighter: #82b4e6;
+  --ifm-color-primary-lightest: #a8cbee;
+  --ifm-background-color: #17181b;
+  --ifm-background-surface-color: #1d1f22;
+  --docusaurus-highlighted-code-line-bg: rgba(91, 159, 223, 0.15);
+
+  --site-ink: #e6e7ea;
+  --site-muted: #989ba3;
+  --site-bg: #17181b;
+  --site-surface: #1f2124;
+  --site-line: #34363c;
+  --site-soft: rgba(47, 127, 200, 0.18);
+  --site-quote: #26282c;
+  --site-accent: #2f7fc8;
+  --site-accent-hover: #3a8bd4;
+  --site-cta: #0f1012;
+  --site-navbar: rgba(23, 24, 27, 0.92);
+}
+
+.navbar {
+  min-height: 68px;
+  padding-right: 48px;
+  padding-left: 48px;
+  background-color: var(--site-navbar);
+  border-bottom: 1px solid var(--site-line);
+  box-shadow: none;
+  backdrop-filter: blur(14px);
+}
+
+.navbar__title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+
+.navbar__logo {
+  width: 32px;
+  height: 32px;
+}
+
+.navbar__link {
+  font-weight: 500;
+}
+
+.navbar__link.navbar-download,
+.navbar__link.navbar-download:hover {
+  margin-left: 8px;
+  padding: 0.5rem 1.05rem;
+  color: #ffffff !important;
+  background: var(--site-accent);
+  border-radius: 8px;
+}
+
+.navbar__link.navbar-download:hover {
+  background: var(--site-accent-hover);
+}
+
+.theme-doc-markdown h1,
+.theme-doc-markdown h2,
+.theme-doc-markdown h3 {
+  letter-spacing: -0.02em;
+}
+
+.footer--light {
+  background: var(--site-surface);
+  border-top: 1px solid var(--site-line);
+}
+
+@media (max-width: 996px) {
+  .navbar {
+    padding-right: 16px;
+    padding-left: 16px;
+    backdrop-filter: none;
+  }
+}

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>DOCD</title>
+  <link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css">
+  <style>
+    :root {
+      --bg: #17181b; --bar: #26282c; --panel: #1d1f22; --line: #34363c; --text: #e6e7ea; --muted: #989ba3;
+      --btn: #33353b; --btn-hover: #3f424a; --accent: #2f7fc8; --accent-hover: #4090d8; --accent-soft: rgba(47,127,200,.18);
+      --danger: #e5484d; --drawer-w: 272px; --term-h: 300px; --toolbar-h: 46px;
+      --on-accent-soft: #cfe3f7; --err-text: #ffb3b5; --pic: #2a2c31; --hover-line: #5a5d66; --term-bg: #131416;
+      --link: #8fc1ee; --card-hover: rgba(255,255,255,.03); --card-hover-line: #4a4d55; --ok: #3fb950; --idle: #5a5d66;
+      --shimmer: rgba(255,255,255,.05);
+      color-scheme: dark;
+    }
+    /* Light: View › Appearance (or macOS when it's System). Keep --bg and --bar in step with
+       editBg() and winBg() in main.js. */
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #e6e8ec; --bar: #f7f8fa; --panel: #f2f3f5; --line: #d4d7dd; --text: #1d1f23; --muted: #63666e;
+        --btn: #ffffff; --btn-hover: #e9ebef; --accent: #1f5f99; --accent-hover: #174c7d; --accent-soft: rgba(47,127,200,.12);
+        --danger: #d1343a;
+        --on-accent-soft: #123f69; --err-text: #b4232a; --pic: #dfe2e7; --hover-line: #a3a7b0; --term-bg: #fbfbfc;
+        --link: #174c7d; --card-hover: rgba(0,0,0,.03); --card-hover-line: #b5b9c1; --ok: #1a7f37; --idle: #b0b4bc;
+        --shimmer: rgba(255,255,255,.6);
+        color-scheme: light;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+      font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; user-select: none; }
+    body { display: grid; grid-template-rows: var(--toolbar-h) auto 1fr; }
+    .toolbar { grid-row: 1; } .update { grid-row: 2; } .main { grid-row: 3; }
+
+    /* ---------- toolbar ---------- */
+    .toolbar { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--bar);
+      border-bottom: 1px solid var(--line); min-width: 0; }
+    .group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .left { flex: 1 1 0; } .center { flex: 0 0 auto; } .right { flex: 1 1 0; justify-content: flex-end; }
+    .file { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+    button { font: inherit; color: var(--text); background: var(--btn); border: 1px solid var(--line);
+      height: 30px; padding: 0 12px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    button:hover:not(:disabled) { background: var(--btn-hover); }
+    button:disabled { opacity: .4; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--on-accent-soft); }
+    .icon { width: 34px; padding: 0; justify-content: center; font-size: 17px; }
+    .icon svg { width: 17px; height: 17px; }
+    .section { width: clamp(160px, 28vw, 420px); text-align: center; color: var(--muted); overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; cursor: default; }
+    .section strong { color: var(--text); font-weight: 600; }
+    .zoom { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 36px; text-align: right; }
+    kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
+    button kbd { opacity: .8; }
+
+    .split { display: inline-flex; }
+    .split button { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .split button:hover:not(:disabled) { background: var(--accent-hover); }
+    .split .primary { border-radius: 7px 0 0 7px; }
+    .split .drop { border-radius: 0 7px 7px 0; padding: 0 8px; border-left: 1px solid rgba(0,0,0,.25); }
+
+
+    /* ---------- new-version banner (a row under the toolbar: the document view can't be overlaid) ---------- */
+    .update { display: flex; align-items: center; gap: 12px; min-width: 0; height: 44px; padding: 0 10px 0 14px;
+      background: linear-gradient(90deg, var(--accent-soft), transparent 70%), var(--bar); border-bottom: 1px solid var(--line);
+      box-shadow: inset 3px 0 0 var(--accent); }
+    .update[hidden] { display: none; }
+    .update.in .update-icon, .update.in .update-text, .update.in .update-actions { animation: update-in .32s cubic-bezier(.2,.8,.2,1) both; }
+    .update.in .update-text { animation-delay: .04s; } .update.in .update-actions { animation-delay: .08s; }
+    @keyframes update-in { from { opacity: 0; transform: translateY(-5px); } }
+    .update-icon { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--accent); color: #fff; }
+    .update-icon svg { width: 14px; height: 14px; }
+    .update-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    .update-text strong { color: var(--text); font-weight: 600; margin-right: 6px; }
+    .update-text .notes { height: auto; padding: 0; margin-left: 8px; border: 0; background: none; color: var(--link); }
+    .update-text .notes:hover:not(:disabled) { background: none; text-decoration: underline; }
+    .update-actions { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
+    .update-actions button { height: 28px; padding: 0 11px; font-size: 12.5px; }
+    .update-actions .ghost { background: none; border-color: transparent; color: var(--muted); }
+    .update-actions .ghost:hover:not(:disabled) { background: var(--btn-hover); color: var(--text); }
+    .update-actions .go { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 0 14px; }
+    .update-actions .go:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .update-actions .go svg { width: 13px; height: 13px; }
+    @media (max-width: 900px) { .update-text .have { display: none; } }
+
+    /* ---------- body ---------- */
+    .main { display: grid; grid-template-columns: 0 1fr; min-height: 0; }
+    body.drawer-open .main { grid-template-columns: var(--drawer-w) 1fr; }
+    .work { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    #stage { flex: 1 1 auto; position: relative; min-height: 120px; }
+
+    /* ---------- drawer ---------- */
+    .drawer { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+    body:not(.drawer-open) .drawer { visibility: hidden; border: 0; }
+    .drawer-head { flex: 0 0 auto; display: flex; gap: 4px; align-items: center; padding: 8px 8px 6px; border-bottom: 1px solid var(--line); }
+    .drawer-head .tab { height: 26px; padding: 0 10px; background: none; border-color: transparent; border-radius: 6px; color: var(--muted);
+      font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+    .drawer-head .tab:hover { background: var(--btn); }
+    .drawer-head .tab.on { background: var(--btn); border-color: var(--line); color: var(--text); }
+    .drawer-head .tab span { font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    body.drawer-prompts .outline-pane { display: none; }
+    /* ---------- prompt history (drawer tab) ---------- */
+    .prompts { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 16px 6px; scrollbar-width: thin; }
+    .prompts[hidden] { display: none; }
+    .prompts-note { margin: 4px 4px 8px 6px; padding: 8px 10px; border-radius: 7px; background: var(--btn); color: var(--muted); line-height: 1.45; font-size: 12px; }
+    .prompt { display: grid; grid-template-columns: 22px 1fr 26px; gap: 2px 4px; align-items: start; padding: 7px 0 7px; border-radius: 7px; }
+    .prompt + .prompt { border-top: 1px solid var(--line); border-radius: 0; }
+    .prompt .num { text-align: right; padding-top: 1px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .prompt .ptext { line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; user-select: text;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .prompt.open .ptext { display: block; }
+    .prompt .pmeta { grid-column: 2; color: var(--muted); font-size: 11px; }
+    .prompt .revert { grid-column: 3; grid-row: 1 / span 2; width: 26px; height: 24px; padding: 0; justify-content: center; font-size: 14px;
+      background: none; border-color: transparent; color: var(--muted); }
+    .prompt .revert:hover { background: var(--btn-hover); color: var(--text); }
+    .prompt.current .num { color: var(--accent); font-weight: 700; }
+    .prompt.current .pmeta::after { content: " · now"; color: var(--accent); }
+    .prompt.dim .ptext, .prompt.dim .num { opacity: .45; }
+    .prompt.reverted .ptext, .prompt.start .ptext { color: var(--muted); font-style: italic; }
+    /* ---------- outline (drawer tab) ---------- */
+    .outline-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+    .filters { flex: 0 0 auto; display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 10px 4px; }
+    .chip { height: 22px; padding: 0 8px; font-size: 11px; border-radius: 999px; gap: 4px; color: var(--muted); background: none; }
+    .chip svg { width: 12px; height: 12px; }
+    .chip.on { color: var(--text); background: var(--btn); border-color: var(--line); }
+    .chip:not(.on) { opacity: .6; border-style: dashed; }
+    .outline { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 20px 6px; scrollbar-width: thin; }
+    .oitem { position: relative; display: flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 8px 3px calc(8px + var(--indent, 0) * 14px);
+      border-radius: 6px; cursor: pointer; color: var(--text); line-height: 1.3; outline: none; }
+    .oitem:hover { background: var(--card-hover); }
+    .oitem:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+    .oitem .otext { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .oitem .ico { flex: 0 0 14px; width: 14px; height: 14px; color: var(--muted); display: grid; place-items: center; }
+    .oitem .ico svg { width: 13px; height: 13px; }
+    .oitem.h1 { font-weight: 700; font-size: 13.5px; margin-top: 4px; }
+    .oitem.h2 { font-weight: 600; margin-top: 2px; }
+    .oitem.h3 { color: var(--muted); }
+    .oitem.obj { color: var(--muted); font-size: 12px; min-height: 22px; }
+    .oitem.obj .ico { color: var(--accent); opacity: .85; }
+    .oitem.active { background: var(--accent-soft); color: var(--on-accent-soft); }
+    .oitem.active .ico, .oitem.active.h3 { color: var(--on-accent-soft); }
+    .oitem.active::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; border-radius: 2px; background: var(--accent); }
+    .oitem.in-section:not(.active)::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; border-radius: 2px; background: var(--line); }
+    .oitem.dropping { outline: 2px dashed var(--accent); outline-offset: -2px; }
+    .oitem.dropping::after { content: "Add image here"; margin-left: auto; font-size: 11px; color: var(--accent); font-weight: 600; }
+    /* Reordering: drag a heading; a line shows where its section lands. */
+    .oitem.moving { opacity: .4; }
+    .oitem.insert-before::after, .oitem.insert-after::after { content: ""; position: absolute; left: calc(6px + var(--indent, 0) * 14px); right: 4px; height: 3px;
+      border-radius: 2px; background: var(--accent); pointer-events: none; }
+    .oitem.insert-before::after { top: -2px; }
+    .oitem.insert-after::after { bottom: -2px; }
+    .drawer-empty { padding: 14px; color: var(--muted); line-height: 1.5; }
+    .outline-foot { flex: 0 0 auto; padding: 6px 12px 8px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); }
+
+    /* ---------- terminal ---------- */
+    .divider { flex: 0 0 6px; cursor: row-resize; background: var(--bar); border-top: 1px solid var(--line); }
+    .divider:hover, .divider.dragging { background: var(--accent); }
+    .term { flex: 0 0 var(--term-h); display: flex; flex-direction: column; background: var(--term-bg); min-height: 0; }
+    body:not(.term-open) .divider, body:not(.term-open) .term { display: none; }
+    .term-head { flex: 0 0 34px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; background: var(--panel);
+      border-bottom: 1px solid var(--line); min-width: 0; }
+    .term-head .title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+    .term-head .title strong { color: var(--text); font-weight: 600; }
+    .term-head .section-pill { color: var(--on-accent-soft); background: var(--accent-soft); border-radius: 999px; padding: 2px 8px; margin-left: 6px; font-size: 12px; }
+    .term-head button { height: 24px; padding: 0 9px; font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--idle); flex: 0 0 auto; }
+    .dot.live { background: var(--ok); box-shadow: 0 0 0 3px rgba(63,185,80,.18); }
+    #xterm { flex: 1 1 auto; min-height: 0; padding: 6px 4px 4px 10px; }
+    #xterm .xterm { height: 100%; }
+    #xterm .xterm-viewport { scrollbar-width: thin; }
+
+    /* ---------- model sign-in (pi), over the terminal ---------- */
+    .term { position: relative; }
+    .login { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; z-index: 2; overflow: auto; background: var(--term-bg);
+      display: flex; justify-content: center; align-items: flex-start; padding: 18px 20px; user-select: text; }
+    .login[hidden] { display: none; }
+    .login-box { width: min(760px, 100%); }
+    .login h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+    .login .hint { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+    .login-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .login-choice { height: auto; padding: 12px 14px; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+      white-space: normal; border-radius: 10px; background: var(--panel); }
+    .login-choice strong { font-weight: 600; }
+    .login-choice span { color: var(--muted); font-size: 12px; }
+    .login-choice .ok { color: var(--ok); }
+    .login-choice.primary { border-color: var(--accent); background: var(--accent-soft); }
+    .login-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+    .login-row.end { justify-content: flex-end; }
+    .login button.go { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .login button.go:hover:not(:disabled) { background: var(--accent-hover); }
+    .login button.link { background: none; border: 0; padding: 0; height: auto; color: var(--link); text-decoration: underline; }
+    .login input { font: 13px ui-monospace, Menlo, monospace; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+      border-radius: 7px; height: 30px; padding: 0 10px; flex: 1 1 260px; min-width: 0; }
+    .login input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+    .login .note { color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+    .login .err { color: var(--err-text); }
+    .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: var(--accent);
+      border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- empty state ---------- */
+    .empty { position: absolute; inset: 0; display: grid; place-items: center; }
+    body.has-doc .empty { display: none; }
+    .drop-zone { width: min(640px, 88%); text-align: center; color: var(--muted); line-height: 1.7; font-size: 14.5px; }
+    .wordmark { font-size: 34px; font-weight: 800; letter-spacing: -.04em; color: var(--text); line-height: 1; }
+    .tagline { color: var(--muted); margin: 6px 0 26px; font-style: italic; font-size: 15px; }
+    .drop-zone kbd { border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+    .card { display: flex; flex-direction: column; align-items: center; gap: 4px; height: auto; padding: 26px 18px;
+      border-radius: 14px; color: var(--muted); line-height: 1.5; white-space: normal; text-align: center; font-size: 15px; }
+    .card .icon { font-size: 22px; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+    .card strong { color: var(--text); font-size: 17px; }
+    .card-drop { background: transparent; border: 2px dashed var(--line); }
+    .card-drop:hover:not(:disabled) { background: var(--card-hover); border-color: var(--card-hover-line); }
+    .card-new { background: var(--accent-soft); border: 2px solid rgba(47,127,200,.5); }
+    .card-new:hover:not(:disabled) { background: rgba(47,127,200,.26); border-color: var(--accent); }
+    body.dragging .card-drop { border-color: var(--accent); background: var(--accent-soft); }
+    .keys { font-size: 13.5px; }
+    /* while the agent works with no document open: building.js */
+    .building { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; }
+    .building canvas { width: 100%; flex: 0 1 60%; min-height: 0; }
+    .build-text { font: 13px ui-monospace, Menlo, monospace; color: var(--muted); letter-spacing: .08em; }
+    .build-text::after { content: ''; display: inline-block; width: 3ch; text-align: left; animation: dots 1.4s steps(4) infinite; }
+    @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+    body.agent-busy .drop-zone { display: none; }
+    body.agent-busy .building { display: flex; }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="group left">
+      <button class="icon" id="drawerBtn" title="Sidebar (⌥⌘S)" aria-label="Show sidebar">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/><path d="M4.4 6.5h1.4M4.4 9h1.4M4.4 11.5h1.4" stroke-linecap="round"/></svg>
+      </button>
+      <button id="open" title="Open document (⌘O)">Open…</button>
+      <span class="file" id="file"></span>
+    </div>
+    <div class="group center">
+      <button class="icon" id="prev" title="Previous section (⌥⌘↑)" aria-label="Previous section" disabled>‹</button>
+      <span class="section" id="section" aria-live="polite"></span>
+      <button class="icon" id="next" title="Next section (⌥⌘↓)" aria-label="Next section" disabled>›</button>
+    </div>
+    <div class="group right">
+      <span class="zoom" id="zoom" title="Zoom (⌘+ / ⌘− / ⌘0)"></span>
+      <button id="agentBtn" title="Agent terminal (⌘J)">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4-4 4M10 14h6"/></svg>
+        Agent
+      </button>
+      <div class="split">
+        <button class="primary" id="pdf" title="Export as PDF (⌘E)" disabled>
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h7l3.5 3.5v11.5h-10.5z"/><path d="M12 2.5V6h3.5M10 9v5.5M7.5 12l2.5 2.5 2.5-2.5"/></svg>
+          Export PDF
+        </button>
+        <button class="drop" id="pdfMenu" title="Export and print" aria-label="Export and print options" disabled>▾</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="update" id="update" aria-label="Update available" hidden>
+    <span class="update-icon" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3.5 13.5h9"/></svg>
+    </span>
+    <span class="update-text" role="status" aria-live="polite">
+      <strong id="updateTitle"></strong><span class="have" id="updateHave"></span><button class="notes" id="updateNotes">What’s new</button>
+    </span>
+    <span class="update-actions">
+      <button class="ghost" id="updateSkip" title="Don’t remind me about this version">Skip This Version</button>
+      <button class="ghost" id="updateLater" title="Hide until DOCD next starts">Later</button>
+      <button class="go" id="updateDownload">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5 8 11l3.5-3.5M3.5 13.5h9"/></svg>
+        Download
+      </button>
+    </span>
+  </section>
+
+  <div class="main">
+    <aside class="drawer" aria-label="Sidebar">
+      <div class="drawer-head" role="tablist" aria-label="Sidebar">
+        <button class="tab on" id="tabOutline" role="tab" aria-selected="true" aria-controls="outlinePane">Outline <span id="outlineCount"></span></button>
+        <button class="tab" id="tabPrompts" role="tab" aria-selected="false" aria-controls="prompts">Prompts <span id="promptCount"></span></button>
+      </div>
+      <div class="outline-pane" id="outlinePane" role="tabpanel">
+        <div class="filters" id="filters" aria-label="Show in the outline"></div>
+        <div class="outline" id="outline" role="tree" aria-label="Outline"></div>
+        <div class="outline-foot" id="outlineFoot" hidden>Drag a heading to move its section · <kbd>⌫</kbd> deletes it</div>
+      </div>
+      <div class="prompts" id="prompts" role="tabpanel" hidden></div>
+    </aside>
+
+    <div class="work">
+      <div id="stage">
+        <div class="empty">
+          <div class="drop-zone">
+            <div class="wordmark">DOCD</div>
+            <div class="tagline">Word is dead.</div>
+            <div class="cards">
+              <button class="card card-drop" id="splashOpen" title="Open… (⌘O)">
+                <span class="icon" aria-hidden="true">⤓</span>
+                <strong>Drop a document</strong>
+                <span>a <code>.docd.html</code> file, or press <kbd>⌘O</kbd></span>
+              </button>
+              <button class="card card-new" id="splashNew" title="Open the agent (⌘J)">
+                <span class="icon" aria-hidden="true">✦</span>
+                <strong>Write a new one</strong>
+                <span>Click and describe your document (<kbd>⌘J</kbd>)</span>
+              </button>
+            </div>
+            Drop an image on the page to add it, or a Word, Excel or PowerPoint file to give it to the agent.<br>
+            <span class="keys"><kbd>⌥⌘↑</kbd> <kbd>⌥⌘↓</kbd> sections · <kbd>⌥⌘S</kbd> sidebar · <kbd>⌘J</kbd> agent · <kbd>⌘E</kbd> PDF</span>
+          </div>
+          <div class="building" aria-live="polite">
+            <canvas id="buildCanvas" aria-hidden="true"></canvas>
+            <div class="build-text">Writing your document</div>
+          </div>
+        </div>
+      </div>
+      <div class="divider" id="divider" role="separator" aria-orientation="horizontal" aria-label="Resize terminal"></div>
+      <section class="term" id="term" aria-label="Agent terminal">
+        <div class="term-head">
+          <span class="dot" id="dot"></span>
+          <span class="title" id="termTitle">Agent</span>
+          <button id="restart" title="Start a fresh session">Restart</button>
+          <button id="stop" title="End the session">Stop</button>
+          <button id="hide" title="Hide (session keeps running) ⌘J">Hide</button>
+        </div>
+        <div id="xterm"></div>
+        <div class="login" id="login" hidden><div class="login-box" id="loginBox"></div></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="renderer.js"></script>
+  <script src="building.js"></script>
+</body>
+</html>
