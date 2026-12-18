@@ -37,7 +37,7 @@ const frameCss = (bg) => `
   @media screen {
     html { background: ${bg} !important; }
     body { box-sizing: border-box !important; width: 210mm; max-width: calc(100% - 48px); min-height: 297mm;
-      margin: 28px auto 56px !important; padding: 18mm 16mm !important; background-color: #fff;
+      margin: 28px auto 56px !important; padding: var(--docd-page-padding, 18mm 16mm) !important; background-color: #fff;
       box-shadow: ${nativeTheme.shouldUseDarkColors ? '0 6px 28px rgba(0,0,0,.5)' : '0 4px 22px rgba(0,0,0,.13)'}; }
     h1, h2, h3, table, figure { scroll-margin-top: 22px; }
   }

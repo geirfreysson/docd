@@ -17,6 +17,9 @@ permissions:
 
 jobs:
   release-macos-arm64:
+    # For a locally signed tag, retain Linux and Windows artifacts for manual
+    # publication alongside the notarized DMG. The dependent publish job skips.
+    if: github.ref_name != vars.LOCAL_MAC_RELEASE_TAG
     name: Build macOS DMG (Apple Silicon)
     runs-on: macos-15
     env:

@@ -74,7 +74,7 @@ You are told in a `<docd-user-edit>` note: re-read the file before editing after
   otherwise start near the bottom of a page, not for every section.
 - Wrap anything that must not split (a small table, a block of text and its table) in
   `class="avoid"`. Figures already avoid splitting.
-- Page size and margins come from the CSS (`@page { size: A4; margin: 18mm 16mm; }`).
+- Page size and margins come from the CSS (`@page { size: A4; margin: 27mm 32mm 31mm; }`).
   `print-color-adjust: exact` on `body` keeps tinted table headers and callouts in the PDF.
   Don't remove it.
 
@@ -95,7 +95,7 @@ You are told in a `<docd-user-edit>` note: re-read the file before editing after
 Diagrams are hand-written inline SVG, drawn to explain the real mechanism (boxes are real
 components, arrows are real calls or data movement).
 
-- `viewBox="0 0 660 H"`, 660 wide to match the text column, with `font-family="Helvetica, Arial, sans-serif"`.
+- `viewBox="0 0 660 H"`, 660 units scaled to the 146 mm text column, with `font-family="Helvetica, Arial, sans-serif"`.
 - Palette (same tokens as the CSS):
   - Plain component: fill `#ffffff`, stroke `#9aa5b1`
   - Core / "inside our system": fill `#eef3f8`, stroke `#1f4e79` (1.4–1.5px)

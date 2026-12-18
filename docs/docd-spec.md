@@ -12,7 +12,7 @@ document looks and reads) is in the skill's `SKILL.md` and `doc-skeleton.html`.
 - MUST carry `<meta name="docd" content="1">` in `<head>`. This is how DOCD recognises a
   document whatever its name. Name files `<name>.docd.html` (lowercase-kebab).
 - MUST have no `<script>` and no inline event handlers. DOCD never runs document scripts.
-- MUST set page size and margins in CSS with an `@page` rule (A4, `18mm 16mm` in the house
+- MUST set page size and margins in CSS with an `@page` rule (A4, `27mm 32mm 31mm` in the house
   style). The PDF takes them from there.
 - MUST keep every `id` unique, SVG `<marker>` and gradient ids included, and give each SVG's
   own `<style>` classes a prefix no other SVG uses (`.f1bx`, `.c2br`). Ids and SVG styles are
@@ -95,7 +95,7 @@ DOCD inserts CSS into the page it shows (never into the file), only for document
 @media screen {
   html { background: <the app's stage colour> !important; }
   body { width: 210mm; max-width: calc(100% - 48px); margin: 28px auto 56px !important;
-         padding: 18mm 16mm !important; background: #fff; box-shadow: …; min-height: 297mm; }
+         padding: var(--docd-page-padding, 18mm 16mm) !important; background: #fff; box-shadow: …; min-height: 297mm; }
 }
 ```
 
