@@ -109,3 +109,40 @@ this file (conventions, gotchas).
   Signing). Never commit the `.p12`/`.p8` or print their contents.
 - Copying from PPTD: never `rsync --exclude dist` over `node_modules`; Electron and pi keep
   their code in nested `dist/` folders.
+
+## Releases
+
+When the user asks for a release, follow the whole procedure through publication and
+verification. Use the version they requested. If unspecified, suggest the next minor
+version and confirm it before tagging.
+
+1. Check the worktree and remote tags. Keep unrelated changes out of the release.
+2. Set the version with `npm version <x.y.z> --no-git-tag-version` if it changed. This
+   updates both package files. Write `release-draft.md` starting with exactly
+   `# DOCD v<x.y.z>`. Describe user-visible changes since the previous release
+   (`git describe --tags --abbrev=0`), or the whole history for the first release.
+3. Run `npm run release:validate -- v<x.y.z>`, the Checks step from
+   `.github/workflows/release.yml`, `npm run build` and
+   `node tools/verify-release-bundle.mjs dist/mac-arm64/DOCD.app/Contents/Resources`.
+4. Commit the version and notes with `Release v<x.y.z>`. Create an annotated tag with
+   `git tag -a v<x.y.z> -F release-draft.md`, push main to origin, then push the tag.
+   Check signing configuration before pushing (see below).
+5. Report the commit and tag. Watch the run with `gh run watch <id> --exit-status`.
+   Verify the public release, checksums and live website downloads on every platform.
+
+The workflow normally builds on native runners and publishes after all three jobs pass.
+The macOS job requires the Apple secrets in `docs/development.md`. Keep the HTML file
+association macOS-only to avoid taking over all HTML files on Windows and Linux.
+
+For a locally signed Mac release, set the repository variable LOCAL_MAC_RELEASE_TAG
+to the exact tag before pushing. This skips the macOS and publish jobs for that tag.
+Use `npm run dist:signed` on the signing Mac. Verify the app and DMG with stapler and
+Gatekeeper. Download the Windows and Linux artifacts from the matching workflow run.
+Stage the DMG under both versioned and stable names with SHA-256 files as in the workflow.
+Create a draft GitHub release from the tag with the release notes and
+`.github/release-install.md`. Upload all platforms and checksums, then publish as latest.
+
+The website uses stable filenames under releases/latest/download. The in-app update
+banner uses the versioned Mac and Windows filenames in lib/updates.js and links to the
+release page on Linux. Check the banner with a local HTTP feed via DOCD_UPDATE_FEED
+and a simulated newer version. Confirm the current public version triggers no banner.
